@@ -1,9 +1,8 @@
-/* Space Grotesk, self-hosted (latin subset, one variable file): no third-party font request on the way to first paint */
-@font-face {
-    font-family: 'Space Grotesk'; font-style: normal; font-weight: 300 700; font-display: swap;
-    src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Fonts, self-hosted (latin subsets) so there is no third-party request on the way to first paint:
+   VT323 for the terminal parts (prompts, header, numbers, buttons), Anonymous Pro for everything else. */
+@font-face { font-family: 'VT323'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/vt323-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Anonymous Pro'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/anonymous-pro-400.woff2') format('woff2'); }
+@font-face { font-family: 'Anonymous Pro'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/anonymous-pro-700.woff2') format('woff2'); }
 
 :root {
     --bg: #05070a;
@@ -22,7 +21,8 @@
     --testing: #ffd166;
     --research: #6cb6ff;
     --built: #c792ff;
-    --font: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font: 'Anonymous Pro', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --term: 'VT323', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     color-scheme: dark;
 }
 
@@ -39,9 +39,8 @@ body {
     margin: 0;
     color: var(--ink);
     font-family: var(--font);
-    font-size: 1rem;
-    line-height: 1.65;
-    letter-spacing: .005em;
+    font-size: 1.06rem; /* Anonymous Pro runs a little small */
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     background: var(--bg);
 }
@@ -68,7 +67,7 @@ footer#foot { padding-bottom: 80px; }
     font-weight: 700; font-size: 1rem;
     color: var(--ink);
 }
-#top nav { display: flex; gap: 12px; flex-wrap: nowrap; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#top nav { display: flex; gap: 8px; flex-wrap: nowrap; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 #top nav::-webkit-scrollbar { display: none; }
 #top nav a { flex: none; white-space: nowrap; }
 #top nav a:focus-visible { outline-offset: -2px; }
@@ -431,3 +430,20 @@ button.copy.done { color: var(--accent-hi); border-color: var(--accent); }
 .more-body h4 { margin: 1.6em 0 0; font-size: .75rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--accent3); }
 .more-body > :first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .more, .more-inner, .more-btn::after { transition: none; } }
+
+/* ---------- terminal type: VT323 for the shell parts ----------
+   The prompts, header, stat numbers, pills and buttons are set in VT323. It runs small, so each size here is scaled up
+   about 30%, and it has no bold, so synthesized bold is switched off. Everything else uses --font. */
+.prompt, #top .brand, #top nav a, .stat b, .pill, .links-row a, .more-btn, .see-more,
+.carousel-controls .hint, .more-body h4, #foot nav a, .legend { font-family: var(--term); font-synthesis: none; }
+.prompt { font-size: 1.17rem; }
+section:not(.boot) > .prompt { font-size: 1.85rem; }
+#top .brand { font-size: 1.3rem; font-weight: 400; }
+#top nav a { font-size: 1.1rem; }
+.stat b { font-size: 2.4rem; font-weight: 400; }
+.pill { font-size: 1rem; }
+.links-row a { font-size: 1.15rem; }
+.more-btn, .see-more { font-size: 1.15rem; }
+.carousel-controls .hint, .more-body h4 { font-size: 1rem; }
+#foot nav a { font-size: 1.15rem; }
+.legend { font-size: 1.05rem; }

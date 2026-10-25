@@ -121,7 +121,7 @@ function makeScreen(aspect, maxAniso)
         if(typed > 0) {
             const lines = BOOT_TEXT.slice(0, Math.floor(typed * BOOT_TEXT.length)).split('\n')
             const fs = H * 0.046, lh = H * 0.08, x = W * 0.1, y0 = H * 0.24
-            ctx.font = `${fs}px "Space Grotesk", ui-sans-serif, sans-serif`
+            ctx.font = `${fs * 1.35}px "VT323", ui-monospace, monospace` // VT323 runs small
             ctx.textBaseline = 'top'
             ctx.shadowColor = 'rgba(93,255,176,.55)'
             ctx.shadowBlur = H * 0.012
@@ -336,7 +336,7 @@ export function initIMacScene({ pin, container, loading })
         const sc = new THREE.Vector3(), sn = new THREE.Vector3()
         const q = new THREE.Quaternion(), qz = new THREE.Quaternion()
         let clock = 0, lastKey = '', fontsDirty = true
-        document.fonts?.load('40px "Space Grotesk"').then(() => { fontsDirty = true; if(reduced) tick(0, 16) })
+        document.fonts?.load('40px "VT323"').then(() => { fontsDirty = true; if(reduced) tick(0, 16) })
 
         function updateCamera()
         {
