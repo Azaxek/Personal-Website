@@ -126,7 +126,12 @@ function initMore()
 function initTextHover()
 {
     if(!fine || reduced) return
-    $$('.entry .tagline, .entry p.body, .entry li, .entry .note, .boot .out, .quote-entry blockquote').forEach((t) => SplitText.create(t, { type: 'words', wordsClass: 'w' }))
+    const split = () => {
+        const before = document.documentElement.scrollHeight
+        $$('.entry .tagline, .entry p.body, .entry li, .entry .note, .boot .out, .quote-entry blockquote').forEach((t) => SplitText.create(t, { type: 'words', wordsClass: 'w' }))
+        if(document.documentElement.scrollHeight !== before) ScrollTrigger.refresh()
+    }
+    ;(window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(split, { timeout: 4000 })
 }
 
 // ---------- scroll: sections rise in, prompts "decode", numbers count up ----------
@@ -375,7 +380,8 @@ function initClickFx()
 
 export function initFx()
 {
-    initCursor()
+    // the cursor ring is only needed once a mouse actually moves, so it is built then, not during startup
+    if(fine && !reduced) window.addEventListener('pointermove', (e) => { if(e.pointerType === 'mouse') initCursor() }, { once: true, passive: true })
     initNav()
     initProgress()
     initMore()

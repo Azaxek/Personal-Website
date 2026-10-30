@@ -1,4 +1,4 @@
-// Scroll-driven iMac G3 hero, built from the real model at /models/imac.glb.
+// Scroll-driven iMac G3 hero, built from the real model at /models/imac-g3.glb.
 // One master GSAP timeline, scrubbed by ScrollTrigger (which owns the pin), smoothed by Lenis.
 // The timeline only tweens a plain `state` object; render() derives the whole pose from it, so the
 // camera, model and screen texture can never disagree about where we are in the sequence.
@@ -143,29 +143,44 @@ function makeScreen(aspect, maxAniso)
     return { draw, texture }
 }
 
+// Machines that render WebGL in software (no GPU: remote desktop, VM, blocked driver), and weak machines, start one
+// quality step lower and keep the animation instead of failing.
+function isSoftwareRenderer(gl)
+{
+    try {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info')
+        return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '')
+    } catch { return false }
+}
+
 function buildScene(container)
 {
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) // transparent: the backdrop is CSS
+    const isMobile = window.matchMedia('(max-width: 768px)').matches
+    const fewCores = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2
+    const renderer = new THREE.WebGLRenderer({ antialias: !fewCores && window.devicePixelRatio < 2, alpha: true }) // transparent: the backdrop is CSS
+    const weak = fewCores || isSoftwareRenderer(renderer.getContext())
+    const dprCap = isMobile || weak ? 1 : 1.75
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap // PCFSoftShadowMap was removed in recent three
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.1
-    const isMobile = window.matchMedia('(max-width: 768px)').matches
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2))
     renderer.domElement.setAttribute('aria-hidden', 'true') // decorative: everything on the screen is also real text further down
     container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 50)
 
-    const pmrem = new THREE.PMREMGenerator(renderer)
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    scene.environmentIntensity = 0.5 // dark studio: the room env is only a fill, the key/rim lights do the shaping
+    if(!weak) {
+        const pmrem = new THREE.PMREMGenerator(renderer)
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture
+        scene.environmentIntensity = 0.5 // dark studio: the room env is only a fill, the key/rim lights do the shaping
+        pmrem.dispose()
+    }
 
-    scene.add(new THREE.HemisphereLight('#dfe8ff', '#20140a', 0.55))
+    scene.add(new THREE.HemisphereLight('#dfe8ff', '#20140a', weak ? 0.95 : 0.55))
     const key = new THREE.DirectionalLight('#ffffff', 1.3)
     key.castShadow = true
-    key.shadow.mapSize.set(2048, 2048)
+    key.shadow.mapSize.set(1024, 1024)
     key.shadow.bias = -0.0004
     scene.add(key, key.target)
     const rim = new THREE.PointLight('#ffb87a', 3.5, 0, 2)
@@ -197,6 +212,21 @@ function buildScene(container)
         return maxDim
     }
 
+    // Quality ladder, best first. The render loop steps down a rung if frames are slow (see tick).
+    const LEVELS = [{ dpr: dprCap, shadows: true }, { dpr: Math.min(dprCap, 1), shadows: false }, { dpr: 0.75, shadows: false }, { dpr: 0.5, shadows: false }]
+    let level = weak ? 1 : 0
+    function setLevel(n)
+    {
+        level = n
+        const l = LEVELS[n]
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, l.dpr))
+        if(renderer.shadowMap.enabled !== l.shadows) {
+            renderer.shadowMap.enabled = l.shadows
+            scene.traverse((o) => { if(o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true }) })
+        }
+    }
+    setLevel(level)
+
     function setSize(w, h)
     {
         camera.aspect = w / h
@@ -204,7 +234,7 @@ function buildScene(container)
         renderer.setSize(w, h)
     }
 
-    return { renderer, scene, camera, fitTo, setSize }
+    return { renderer, scene, camera, fitTo, setSize, setLevel, getLevel: () => level, levelCount: LEVELS.length }
 }
 
 export function initIMacScene({ pin, container, loading })
@@ -218,7 +248,7 @@ export function initIMacScene({ pin, container, loading })
         loading.classList.add('done')
         return () => {}
     }
-    const { renderer, scene, camera, fitTo, setSize } = built
+    const { renderer, scene, camera, fitTo, setSize, setLevel, getLevel, levelCount } = built
 
     const studio = document.createElement('div')
     studio.className = 'imac-studio'
@@ -234,12 +264,23 @@ export function initIMacScene({ pin, container, loading })
 
     let disposed = false
     let st = null, tl = null, tick = null, onLayout = null
+    // Only if the model cannot be fetched at all, even after several tries, drop the hero and show the page.
+    const giveUp = () => {
+        if(disposed) return
+        disposed = true
+        if(tick) gsap.ticker.remove(tick)
+        st?.kill(); tl?.kill()
+        renderer.dispose()
+        pin.classList.add('no-webgl')
+        loading.classList.add('done')
+        ScrollTrigger.refresh()
+    }
     let inView = true
     const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting })
     io.observe(pin)
 
     // the model is meshopt-compressed (770 KB -> 126 KB), so the loader needs the decoder
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('/models/imac.glb', (gltf) => {
+    const loadModel = (attempt = 0) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('/models/imac-g3.glb', (gltf) => {
         if(disposed) return
         const root = gltf.scene
 
@@ -266,9 +307,8 @@ export function initIMacScene({ pin, container, loading })
             // corner; swap in a plain glossy-plastic shell (slightly grey + clearcoat so the form
             // reads under the studio lights instead of blowing out to flat white).
             if(node.material?.name === 'Metallic_0_0.001') node.material = new THREE.MeshPhysicalMaterial({ color: '#b9c6c6', roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.22 })
-            // Case interior ("color_base", saturated blue) sits right behind the glass and showed
-            // through as a shape over the terminal. Not needed from outside — hide it.
-            if(node.name === 'Object_16') node.visible = false
+            // (The hidden blue case interior, Object_16, and the redundant screen overlay, screen_process_7, are no longer in
+            // the model file at all: the site never showed them, and leaving them out makes the download smaller.)
         })
 
         const screenMesh = firstMesh(root.getObjectByName('screen_image_6'))
@@ -336,6 +376,7 @@ export function initIMacScene({ pin, container, loading })
         const sc = new THREE.Vector3(), sn = new THREE.Vector3()
         const q = new THREE.Quaternion(), qz = new THREE.Quaternion()
         let clock = 0, lastKey = '', fontsDirty = true
+        let frames = 0, slowFrames = 0
         document.fonts?.load('40px "VT323"').then(() => { fontsDirty = true; if(reduced) tick(0, 16) })
 
         function updateCamera()
@@ -383,6 +424,16 @@ export function initIMacScene({ pin, container, loading })
 
             updateCamera()
             renderer.render(scene, camera)
+
+            // Slow frames (under ~22 fps) for a third of a half-second window: step down one quality rung.
+            if(!reduced && !document.hidden) {
+                frames++
+                if(frames > 20 && deltaMs > 45) slowFrames++
+                if(frames % 30 === 0) {
+                    if(slowFrames >= 10 && getLevel() < levelCount - 1) { setLevel(getLevel() + 1); setSize(container.clientWidth, container.clientHeight) }
+                    slowFrames = 0
+                }
+            }
         }
 
         if(reduced) {
@@ -395,8 +446,8 @@ export function initIMacScene({ pin, container, loading })
                 trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 3.3)}`,
                 pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true, animation: tl, refreshPriority: 1,
             })
-            ScrollTrigger.refresh()
-            gsap.ticker.add(tick)
+            const go = () => { if(disposed) return; ScrollTrigger.refresh(); gsap.ticker.add(tick) }
+            Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}).then(go)
         }
 
         const seek = (p) => {
@@ -405,7 +456,7 @@ export function initIMacScene({ pin, container, loading })
             else window.scrollTo(0, y)
         }
         if(debug) {
-            window.__imacDebug = { THREE, scene, camera, pivot, root, renderer, size, frame, state, tl, st, lenis, seek, screen, T, END }
+            window.__imacDebug = { scene, camera, pivot, root, renderer, size, frame, state, tl, st, lenis, seek, screen, T, END }
             const bar = document.createElement('div')
             bar.className = 'imac-debug'
             bar.innerHTML = '<span>timeline</span><input type="range" min="0" max="1" step="0.001" value="0"><span class="val">0.00</span>'
@@ -417,9 +468,11 @@ export function initIMacScene({ pin, container, loading })
         setSize(container.clientWidth, container.clientHeight)
         layout()
     }, undefined, (err) => {
-        console.error('Failed to load /models/imac.glb', err)
-        loading.textContent = 'model failed to load'
+        console.error('Failed to load /models/imac-g3.glb', err)
+        if(attempt < 3) setTimeout(() => { if(!disposed) loadModel(attempt + 1) }, 1500 * 2 ** attempt) // try again: the animation should always show
+        else giveUp()
     })
+    loadModel()
 
     // ResizeObserver over window 'resize' — catches container size changes regardless of cause.
     const resizeObserver = new ResizeObserver(() => {

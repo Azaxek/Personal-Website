@@ -12,10 +12,24 @@ const photoPages = () => {
     return { name: 'photo-pages', configureServer(s) { s.middlewares.use(rewrite) }, configurePreviewServer(s) { s.middlewares.use(rewrite) } }
 }
 
+// The 3D scene (Three.js) is its own chunk, loaded by main.js with import(). Without a hint the browser only starts
+// downloading it after main.js has arrived and run; this tells it to fetch it straight away, in parallel with main.js.
+const preloadScene = () => ({
+    name: 'preload-scene',
+    transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+            if(!ctx.bundle || ctx.path !== '/index.html') return html
+            const scene = Object.values(ctx.bundle).find((c) => c.type === 'chunk' && c.facadeModuleId && c.facadeModuleId.endsWith('imac-scene.js'))
+            return scene ? html.replace('</head>', `    <link rel="modulepreload" crossorigin href="/${scene.fileName}">\n</head>`) : html
+        },
+    },
+})
+
 export default {
     // absolute base: /photos/<name> and /photos/ sit at different depths, so relative asset paths would break
     base: '/',
-    plugins: [photoPages()],
+    plugins: [photoPages(), preloadScene()],
     build: {
         rollupOptions: {
             input: {
