@@ -385,7 +385,7 @@ export const photos = {
     'diamond': { src: '/photos/diamond.png', w: 1400, h: 561, title: 'Diamond Challenge', caption: 'Notification email confirming advancement to the 2026 Pitching Round.' },
     'ap-lang': { src: '/photos/ap-lang.png', w: 790, h: 340, title: 'AP English Language & Composition', caption: 'Official score report: 5.' },
     'ap-lit': { src: '/photos/ap-lit.png', w: 789, h: 332, title: 'AP English Literature & Composition', caption: 'Official score report: 5.' },
-    'olympiads': { src: '/photos/olympiads.jpg', w: 1152, h: 864, title: 'Olympiads Democratized', caption: 'Discord community server, established March 2026. 1,124 members at the time of this screenshot.' },
+    'olympiads': { src: '/photos/olympiads.jpg', w: 1152, h: 864, title: 'Olympiads Democratized', caption: 'Discord community server, established August 2025. 1,124 members at the time of this screenshot.' },
     'merit-geometry': { src: '/photos/merit-geometry.jpg', w: 1400, h: 1088, title: 'Honors Geometry', caption: 'Merit Award, Paris High School, 2023–2024.' },
     'merit-biology': { src: '/photos/merit-biology.jpg', w: 1400, h: 1079, title: 'Honors Biology', caption: 'Merit Award, Paris High School, 2023–2024.' },
     'merit-chemistry': { src: '/photos/merit-chemistry.jpg', w: 1400, h: 1076, title: 'Chemistry', caption: 'Certificate of Merit, Pre-AP Chemistry, Paris High School, 2024–2025.' },
