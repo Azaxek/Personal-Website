@@ -40,7 +40,7 @@ export const education = [
         title: 'Community service', meta: 'Volunteer hours',
         bullets: [
             '[Project New Hope](https://texas-biz.com/co/project-new-hope-inc) (Co-President / Co-Founder): 150 hrs · grades 10–12',
-            'Tutoring & college advising: 250 hrs · grades 9–12',
+            'Tutoring & college advising: 215 hrs · grades 9–12',
             'Paris Regional Health: 80 hrs across 2021 – 2024 (40 of them in summer 2023)',
             'National Honor Society: 30 hrs · grades 11–12',
             'Upward Bound summer volunteering: 40 hrs · grades 10–11',
@@ -199,7 +199,7 @@ export const experience = [
         ],
     },
     {
-        title: 'Tutor & college advisor', meta: 'Grades 9–12 · 250 hours',
+        title: 'Tutor & college advisor', meta: 'Grades 9–12 · 215 hours',
         body: 'One-on-one and small-group math tutoring, and guiding peers through applications, scholarships and test prep.',
     },
 ]
