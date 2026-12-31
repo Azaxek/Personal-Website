@@ -41,7 +41,7 @@ export const education = [
         bullets: [
             '[Project New Hope](https://texas-biz.com/co/project-new-hope-inc) (Co-President / Co-Founder): 150 hrs · grades 10–12',
             'Tutoring & college advising: 215 hrs · grades 9–12',
-            'Paris Regional Health: 80 hrs across 2021 – 2024 (40 of them in summer 2023)',
+            'Paris Regional Health: 40 hrs (20 in May – Aug 2023, 20 in May – Aug 2024)',
             'National Honor Society: 30 hrs · grades 11–12',
             'Upward Bound summer volunteering: 40 hrs · grades 10–11',
         ],
@@ -345,7 +345,7 @@ export const summer = [
         ],
     },
     {
-        title: 'Paris Regional Health', meta: 'Volunteer · May – Aug 2023 · 40 hrs that summer, 80 hrs total (2021 – 2024)',
+        title: 'Paris Regional Health', meta: 'Volunteer · May – Aug 2023 and May – Aug 2024 · 40 hrs total (20 each summer)',
         bullets: ['Wiped 100+ chairs.', 'Checked in 120+ patients.'],
     },
 ]
