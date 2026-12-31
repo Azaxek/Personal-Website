@@ -39,8 +39,8 @@ export const education = [
     {
         title: 'Community service', meta: 'Volunteer hours',
         bullets: [
-            '[Project New Hope](https://texas-biz.com/co/project-new-hope-inc) (Co-President / Co-Founder): 380 hrs · grades 10–12',
-            'Tutoring & college advising: 423 hrs · grades 9–12',
+            '[Project New Hope](https://texas-biz.com/co/project-new-hope-inc) (Co-President / Co-Founder): 150 hrs · grades 10–12',
+            'Tutoring & college advising: 250 hrs · grades 9–12',
             'Paris Regional Health: 80 hrs across 2021 – 2024 (40 of them in summer 2023)',
             'National Honor Society: 30 hrs · grades 11–12',
             'Upward Bound summer volunteering: 40 hrs · grades 10–11',
@@ -199,7 +199,7 @@ export const experience = [
         ],
     },
     {
-        title: 'Tutor & college advisor', meta: 'Grades 9–12 · 423 hours',
+        title: 'Tutor & college advisor', meta: 'Grades 9–12 · 250 hours',
         body: 'One-on-one and small-group math tutoring, and guiding peers through applications, scholarships and test prep.',
     },
 ]
@@ -216,7 +216,7 @@ export const leadership = [
     {
         title: 'Project New Hope', meta: 'Co-President / Co-Founder · grades 10–12 · Paris, TX',
         body: 'Works with local entities to serve people in Paris, Texas who need hygiene products. [More on Project New Hope](https://texas-biz.com/co/project-new-hope-inc).',
-        bullets: ['Ran a hygiene drive that gave 1,000+ essential products to homeless and low-income neighbors.', 'Partnered with an Angolan initiative, raising $2k+ & founding youth soccer teams.', '380 volunteer hours.'],
+        bullets: ['Ran a hygiene drive that gave 1,000+ essential products to homeless and low-income neighbors.', 'Partnered with an Angolan initiative, raising $2k+ & founding youth soccer teams.', '150 volunteer hours.'],
     },
     {
         title: 'VEX Robotics', meta: 'Team Lead (9–12) · Vice President (11–12) · Member (9–10)',
